@@ -1,4 +1,6 @@
 from time import time
+from dataclasses import dataclass
+from typing import Any
 
 class BughouseError(Exception): pass
 class PlayerError(BughouseError): pass
@@ -28,6 +30,13 @@ def is_the_same_game(g1, g2):
     a2, b2 = sorted(g2[:2]), sorted(g2[2:])
     return (a1 == a2 and b1 == b2) or (a1 == b2 and b1 == a2)
 
+@dataclass
+class TableRow:
+    pos: int
+    player: Any
+    score: int
+    tb: int
+
 class Match:
     def __init__(self, rnd_num, players, result):
         self.round = rnd_num
@@ -48,6 +57,38 @@ class BughouseTournament:
         if key in self.players:
             raise DuplicatePlayerError(f"Player with key {key} already exists")
         self.players[key] = player
+
+    def get_standings(self):
+        scores = {k: 0 for k in self.players}
+        opps = {k: [] for k in self.players}
+
+        for m in self.history:
+            p1, p2, p3, p4 = m.players
+            v1, v2 = m.result
+            scores[p1] += v1
+            scores[p2] += v1
+            scores[p3] += v2
+            scores[p4] += v2
+            opps[p1].extend([p3, p4])
+            opps[p2].extend([p3, p4])
+            opps[p3].extend([p1, p2])
+            opps[p4].extend([p1, p2])
+
+        bh = {k: sum(scores[o] for o in opps[k]) for k in self.players}
+
+        sorted_keys = sorted(
+            self.players.keys(),
+            key=lambda k: (scores[k], bh[k]),
+            reverse=True
+        )
+
+        for i, k in enumerate(sorted_keys):
+            yield TableRow(
+                pos=i+1,
+                player=self.players[k],
+                score=scores[k],
+                tb=bh[k]
+            )
 
     def _player_key(self, player, paired):
         key = player_key(player)

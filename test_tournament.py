@@ -84,5 +84,23 @@ class TestBughouseTournament(unittest.TestCase):
         self.assertEqual(len(t.rnd), 0)
         self.assertEqual(len(t.paired), 0)
 
+    def test_standings_with_buchholz(self):
+        t = BughouseTournament()
+        for p in ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]:
+            t.add_player(p)
+
+        t.new_round([("P1", "P2", "P3", "P4"), ("P5", "P6", "P7", "P8")])
+        t.add_result("P1", "P2", "P3", "P4", 2, 0)
+        t.add_result("P5", "P6", "P7", "P8", 2, 1)
+
+        rows = list(t.get_standings())
+        self.assertIn(rows[0].player, {"P5", "P6"})
+        self.assertEqual(rows[0].score, 2)
+        self.assertEqual(rows[0].tb, 2)
+
+        self.assertIn(rows[2].player, {"P1", "P2"})
+        self.assertEqual(rows[2].score, 2)
+        self.assertEqual(rows[2].tb, 0)
+
 if __name__ == '__main__':
     unittest.main()
