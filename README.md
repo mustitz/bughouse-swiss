@@ -24,6 +24,25 @@ To see the engine in action with 16 players and 5 rounds:
 python3 simulation.py 16 5
 ```
 
+## Web Interface (Stateless GUI)
+
+The project now includes a modern, stateless web interface for managing tournaments.
+- **Stateless Backend**: The FastAPI server acts as a pure calculator. It does not store data on disk, making it lightweight and easy to deploy.
+- **Client-Side Storage**: The entire tournament state (players, history, ELO) is managed in the browser.
+- **Save/Load**: Export and import tournament data as JSON files directly from the UI.
+- **Vanilla Frontend**: Built with standard HTML5, CSS3, and JavaScript (no heavy frameworks required).
+
+### Running the Web GUI
+1. Install dependencies:
+   ```bash
+   pip install fastapi uvicorn ortools
+   ```
+2. Start the server:
+   ```bash
+   python3 app.py
+   ```
+3. Open your browser at `http://127.0.0.1:8000`.
+
 ## Quality Assurance
 The core scheduling logic is verified with 100% test coverage.
 ```bash
